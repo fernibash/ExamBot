@@ -1,0 +1,30 @@
+name: Surveillance eResultats
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # toutes les 30 minutes
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Tester avec la Licence 2026"
+        type: boolean
+        default: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests playwright
+      - run: playwright install --with-deps chromium
+      - run: python surveiller.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NUMERO_TABLE: ${{ secrets.NUMERO_TABLE }}
+          URL_PAGE: ${{ !inputs.test && vars.URL_MASTER || '' }}
+          MODE_TEST: ${{ inputs.test }}
