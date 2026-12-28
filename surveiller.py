@@ -58,5 +58,7 @@ def chercher():
 resultat = chercher()
 if resultat is None:
     print(f"Pas encore de {EXAMEN} 2026.")
+    if os.environ.get("MESSAGE_MATIN") == "true":
+        notifier("☀️ Bonjour ! La surveillance fonctionne. Master 2026 : rien trouvé pour le moment.")
 else:
     notifier(f"🎓 {EXAMEN.upper()} 2026\n\n{resultat}\n\n{URL}")
