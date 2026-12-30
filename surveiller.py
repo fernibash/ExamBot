@@ -25,6 +25,10 @@ EXAMEN = "licence" if TEST else "master"
 URL_PAGE = os.environ.get("URL_PAGE", "").strip()
 
 
+# Accepte « Master 2026 » et « 2026 Master »
+MOTIF = re.compile(rf"{EXAMEN}\W*2026|2026\W*{EXAMEN}", re.I)
+
+
 def chercher():
     with sync_playwright() as p:
         navigateur = p.chromium.launch()
@@ -32,7 +36,7 @@ def chercher():
         page.goto(URL_PAGE or URL, wait_until="networkidle", timeout=90_000)
 
         if not URL_PAGE:
-            lien = page.get_by_text(re.compile(EXAMEN + r"\s*2026", re.I)).locator("visible=true")
+            lien = page.get_by_text(MOTIF).locator("visible=true")
             if lien.count() == 0:
                 if TEST:
                     notifier("TEST : lien introuvable. Page lue :\n\n" + page.inner_text("body"))
@@ -42,7 +46,7 @@ def chercher():
 
         champ = page.get_by_placeholder("0000000000000")
         champ.wait_for(timeout=30_000)
-        if not re.search(EXAMEN + r"\s*2026", page.inner_text("body"), re.I):
+        if not MOTIF.search(page.inner_text("body")):
             raise SystemExit("Ce n'est pas la page attendue.")
         champ.fill(NUMERO)
         page.get_by_role("button", name="Rechercher").click()
